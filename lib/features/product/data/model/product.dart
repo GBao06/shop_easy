@@ -1,3 +1,5 @@
+import 'package:shop_easy/core/constants/api_constants.dart';
+
 class Product {
   final int id;
   final String title;
@@ -31,12 +33,17 @@ class Product {
       category: json['category'] as String? ?? '',
       thumbnail: json['thumbnail'] as String? ?? '',
       images: List<String>.from(json['images'] ?? const []),
-      price: (json['price'] as num).toDouble(),
+      // Quy đổi USD -> VND (làm tròn đến nghìn đồng) để mọi nơi trong app
+      // (card, chi tiết, giỏ hàng, phí ship >= 500.000đ) dùng chung một đơn vị.
+      price: _usdToVnd((json['price'] as num).toDouble()),
       discountPercentage: (json['discountPercentage'] as num?)?.toDouble() ?? 0,
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       reviewCount: (json['reviews'] as List?)?.length ?? 0,
     );
   }
+
+  static double _usdToVnd(double usd) =>
+      (usd * ApiConstants.usdToVnd / 1000).round() * 1000.0;
 
   // Getter tương thích với UI cũ (productCard, detail, cart)
   String get name => title;
@@ -46,4 +53,4 @@ class Product {
   double? get originalPrice => discountPercentage > 0
       ? price / (1 - discountPercentage / 100)
       : null;
-}
+}

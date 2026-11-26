@@ -8,6 +8,8 @@ import 'package:shop_easy/shared/widgets/language_dialog.dart';
 import '../../profile/presentation/profile_page.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../auth/presentation/login.dart';
+import '../../auth/data/session.dart';
+import '../../auth/data/token_storage.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -47,14 +49,20 @@ class _SettingPageState extends State<SettingPage> {
 
   // Widget để hiển thị thông tin hồ sơ người dùng
   Widget profileItem() {
+    // Lấy thông tin thật từ API login thay vì hard-code
+    final user = currentUserNotifier.value;
     return ListTile(
-      leading: const CircleAvatar(
+      leading: CircleAvatar(
         radius: 25,
-        backgroundImage: AssetImage('assets/images/IMG_1118.JPG'),
+        backgroundImage:
+            (user != null && user.image.isNotEmpty) ? NetworkImage(user.image) : null,
+        child: (user == null || user.image.isEmpty)
+            ? const Icon(Icons.person)
+            : null,
       ),
-      title: const Text(
-        'Dương Gia Bảo',
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      title: Text(
+        user?.fullName ?? '',
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
       ),
       subtitle: Text(s.profile),
       trailing: const Icon(Icons.chevron_right),
@@ -90,10 +98,13 @@ class _SettingPageState extends State<SettingPage> {
                       child: Text(s.cancel),
                     ),
                     TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pushAndRemoveUntil(
-                          context,
+                      onPressed: () async {
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+                        // Xóa token + user để phiên cũ không còn tồn tại
+                        await TokenStorage.clear();
+                        currentUserNotifier.value = null;
+                        navigator.pushAndRemoveUntil(
                           MaterialPageRoute(
                             builder: (context) => const LoginScreen(),
                           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shop_easy/features/auth/data/auth_service.dart';
+import 'package:shop_easy/features/auth/data/session.dart';
 import 'package:shop_easy/features/auth/data/token_storage.dart';
 import 'package:shop_easy/features/product/presentation/screens/product_list_screen.dart';
 
@@ -32,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final result = await _authService.login(taiKhoan, matKhau);
       await TokenStorage.save(result.tokens);
+      currentUserNotifier.value = result.user;
 
       if (!mounted) return;
       Navigator.pushReplacement(
@@ -84,7 +86,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: taiKhoanController,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'emilys',
+                    labelText: 'Tài khoản',
+                    hintText: 'emilys',
                     prefixIcon: const Icon(Icons.person_outline),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -101,7 +104,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _isLoading ? null : _handleLogin(),
                   decoration: InputDecoration(
-                    labelText: 'emilyspass',
+                    labelText: 'Mật khẩu',
+                    hintText: 'emilyspass',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(_obscurePassword
@@ -173,4 +177,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-}
+}

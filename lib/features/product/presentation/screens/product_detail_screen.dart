@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shop_easy/core/l10n/app_strings.dart';
 import 'package:shop_easy/features/product/data/model/product.dart';
 import 'package:shop_easy/core/utils/format.dart';
+import 'package:shop_easy/shared/widgets/app_network_image.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -24,11 +25,10 @@ class ProductDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Ảnh sản phẩm lớn
-            Image.asset(
+            AppNetworkImage(
               product.imageUrl,
               width: double.infinity,
               height: 300,
-              fit: BoxFit.cover,
             ),
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -81,10 +81,6 @@ class ProductDetailScreen extends StatelessWidget {
                   Text(
                     product.description,
                     style: const TextStyle(height: 1.4),
-                  ),
-                  Text(
-                    'Sản phẩm chính hãng, bảo hành 12 tháng. Hỗ trợ đổi trả trong vòng 7 ngày nếu có lỗi từ nhà sản xuất.',
-                    style: TextStyle(height: 1.4),
                   ),
                 ],
               ),

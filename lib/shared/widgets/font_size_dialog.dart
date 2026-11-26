@@ -7,7 +7,7 @@ void showFontSizeDialog(BuildContext context) {
     builder: (dialogContext) {
       return ValueListenableBuilder<double>(
         valueListenable: textScaleNotifier,
-        builder: (_, currentScale,_) {
+        builder: (_, currentScale, child) {
           return AlertDialog(
             title: const Text('Chọn cỡ chữ'),
             content: Column(
@@ -42,4 +42,4 @@ Widget _option(
       Navigator.pop(context);
     },
   );
-}
+}

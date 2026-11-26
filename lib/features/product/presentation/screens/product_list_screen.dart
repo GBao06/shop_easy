@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shop_easy/features/cart/presentation/cart_screen.dart';
 import 'package:shop_easy/features/home/presentation/widgets/category_row.dart';
@@ -32,31 +34,95 @@ class _ProductListScreenState extends State<ProductListScreen> {
   bool _isLoading = true;
   String? _error;
 
+  static const int _pageSize = 30;
+  Timer? _searchDebounce;
+  // Chỉ nhận kết quả của request mới nhất (tránh kết quả cũ ghi đè kết quả mới)
+  int _requestId = 0;
+
   @override
   void initState() {
     super.initState();
     _loadData();
   }
 
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  // Lấy sản phẩm theo từ khóa + danh mục TỪ API (trước đây chỉ lọc trên
+  // 10 sản phẩm đầu nên hầu hết danh mục/tìm kiếm đều trống).
+  Future<List<Product>> _fetchProducts() async {
+    final query = _searchQuery.trim();
+    final category = _selectedCategory;
+    if (query.isNotEmpty) {
+      final found = await _service.searchProducts(query);
+      return category == kAllCategories
+          ? found
+          : found.where((p) => p.category == category).toList();
+    }
+    if (category != kAllCategories) {
+      return _service.getProductsByCategory(category);
+    }
+    return _service.getProducts(limit: _pageSize);
+  }
+
+  // Tải lại danh sách khi đổi danh mục / từ khóa
+  Future<void> _loadProducts() async {
+    final id = ++_requestId;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final result = await _fetchProducts();
+      if (!mounted || id != _requestId) return;
+      setState(() {
+        _products = result;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted || id != _requestId) return;
+      setState(() {
+        _error = '$e';
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _searchQuery = value;
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), _loadProducts);
+  }
+
+  void _onCategorySelected(String category) {
+    if (category == _selectedCategory) return;
+    setState(() => _selectedCategory = category);
+    _loadProducts();
+  }
+
   // Tải sản phẩm + danh mục cùng lúc
   Future<void> _loadData() async {
+    final id = ++_requestId;
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
       final results = await Future.wait([
-        _service.getProducts(limit: 10),
+        _fetchProducts(),
         _service.getCategories(),
       ]);
-      if (!mounted) return;
+      if (!mounted || id != _requestId) return;
       setState(() {
         _products = results[0] as List<Product>;
         _categories = results[1] as List<String>;
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || id != _requestId) return;
       setState(() {
         _error = '$e';
         _isLoading = false;
@@ -115,17 +181,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
     });
   }
 
-  // Lọc kết hợp giữa danh mục và tìm kiếm (lọc trên dữ liệu đã tải từ API)
-  List<Product> get _filteredProducts {
-    final query = _searchQuery.toLowerCase().trim();
-    return _products.where((product) {
-      final matchesCategory =
-          _selectedCategory == kAllCategories ||
-          product.category == _selectedCategory;
-      final matchesSearch = product.name.toLowerCase().contains(query);
-      return matchesCategory && matchesSearch;
-    }).toList();
-  }
+  // Dữ liệu đã được API lọc theo danh mục + từ khóa
+  List<Product> get _filteredProducts => _products;
 
   // Phần thay thế lưới sản phẩm khi đang tải / lỗi / rỗng
   Widget _buildStatus(Widget child) => SliverToBoxAdapter(
@@ -158,7 +215,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: TextField(
-                    onChanged: (value) => setState(() => _searchQuery = value),
+                    onChanged: _onSearchChanged,
                     decoration: InputDecoration(
                       hintText: s.searchHint,
                       prefixIcon: const Icon(Icons.search),
@@ -178,7 +235,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 child: CategoryRow(
                   categories: _categories,
                   selected: _selectedCategory,
-                  onSelected: (c) => setState(() => _selectedCategory = c),
+                  onSelected: _onCategorySelected,
                 ),
               ),
 
@@ -289,4 +346,4 @@ class _ProductListScreenState extends State<ProductListScreen> {
       ),
     );
   }
-}
+}

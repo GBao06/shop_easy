@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shop_easy/features/auth/data/session.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -17,7 +18,9 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = currentUserNotifier.value;
     return Scaffold(
+      appBar: AppBar(title: const Text('Hồ sơ')),
       body: Column(
         children: [
           Padding(
@@ -64,25 +67,29 @@ class ProfilePage extends StatelessWidget {
                             ),
                             child: CircleAvatar(
                               radius: 50,
-                              backgroundImage: AssetImage(
-                                'assets/images/IMG_1118.JPG',
-                              ),
+                              backgroundImage:
+                                  (user != null && user.image.isNotEmpty)
+                                  ? NetworkImage(user.image)
+                                  : null,
+                              child: (user == null || user.image.isEmpty)
+                                  ? const Icon(Icons.person, size: 50)
+                                  : null,
                             ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 55),
-                    const Text(
-                      'Dương Gia Bảo',
-                      style: TextStyle(
+                    Text(
+                      user?.fullName ?? '',
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Lập trình ứng dụng di động',
+                      user?.email ?? '',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey.shade500,

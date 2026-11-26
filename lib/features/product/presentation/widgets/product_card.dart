@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shop_easy/core/l10n/app_strings.dart';
 import 'package:shop_easy/features/product/data/model/product.dart';
 import 'package:shop_easy/core/utils/format.dart';
+import 'package:shop_easy/shared/widgets/app_network_image.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -38,19 +39,10 @@ class ProductCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand, // lấp đầy khung
               children: [
-                Image.asset(
+                AppNetworkImage(
                   imageUrl,
                   width: double.infinity,
                   height: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: Colors.grey.shade200,
-                    child: const Icon(
-                      Icons.image,
-                      size: 40,
-                      color: Colors.grey,
-                    ),
-                  ),
                 ),
 
                 // Nhãn giảm giá (chỉ hiện khi có giảm)
@@ -211,7 +203,7 @@ class ProductCard extends StatelessWidget {
                         height: 34,
                         child: FilledButton(
                           onPressed: onAddToCart,
-                          style: OutlinedButton.styleFrom(
+                          style: FilledButton.styleFrom(
                             padding: EdgeInsets.zero,
                             backgroundColor: Colors.deepOrange,
                             foregroundColor: Colors.white,

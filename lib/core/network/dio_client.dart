@@ -20,9 +20,12 @@ class DioClient {
 
     // Chỉ log khi chạy debug
     if (kDebugMode) {
-      dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: false));
+      // requestBody: false để không in mật khẩu (body của /auth/login) ra log
+      dio.interceptors.add(
+        LogInterceptor(requestBody: false, responseBody: false),
+      );
     }
 
     return dio;
   }
-}
+}

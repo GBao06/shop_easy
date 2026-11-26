@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shop_easy/core/l10n/app_strings.dart';
 import 'package:shop_easy/core/utils/format.dart';
 import 'package:shop_easy/features/cart/data/model/cart_item.dart';
+import 'package:shop_easy/shared/widgets/app_network_image.dart';
 
 class CartScreen extends StatefulWidget {
   final List<CartItem> cartItems; // 1. Thêm biến nhận dữ liệu
@@ -56,9 +57,14 @@ class _CartScreenState extends State<CartScreen> {
             label: s.undo,
             textColor: const Color.fromARGB(255, 255, 59, 59),
             onPressed: () {
-              setState(() {
-                _cartItems.insert(removedIndex, removedItem);
-              });
+              // Giỏ hàng dùng chung tham chiếu với màn hình cha nên vẫn
+              // phải khôi phục dữ liệu kể cả khi màn hình này đã đóng.
+              final at = removedIndex.clamp(0, _cartItems.length);
+              if (!mounted) {
+                _cartItems.insert(at, removedItem);
+                return;
+              }
+              setState(() => _cartItems.insert(at, removedItem));
             },
           ),
         ),
@@ -149,7 +155,7 @@ class _CartScreenState extends State<CartScreen> {
               final item = _cartItems[index];
               // Widget cho mỗi mục trong danh sách
               return Dismissible(
-                key: Key(item.id as String),
+                key: ValueKey(item.id),
                 direction: DismissDirection.endToStart,
                 background: Container(
                   alignment: Alignment.centerRight,
@@ -180,17 +186,10 @@ class _CartScreenState extends State<CartScreen> {
                         // Ảnh sản phẩm
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.asset(
+                          child: AppNetworkImage(
                             item.imageUrl,
                             width: 70,
                             height: 70,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                                  width: 70,
-                                  height: 70,
-                                  color: Colors.grey.shade200,
-                                ),
                           ),
                         ),
                         const SizedBox(width: 12),
