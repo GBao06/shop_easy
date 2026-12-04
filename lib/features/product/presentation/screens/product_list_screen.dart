@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:shop_easy/features/cart/presentation/cart_screen.dart';
+import 'package:shop_easy/features/cart/presentation/screens/cart_screen.dart';
 import 'package:shop_easy/features/home/presentation/widgets/category_row.dart';
 import 'package:shop_easy/features/home/presentation/widgets/home_header.dart';
 import 'package:shop_easy/features/home/presentation/widgets/promo_banner.dart';
@@ -346,4 +346,4 @@ class _ProductListScreenState extends State<ProductListScreen> {
       ),
     );
   }
-}
+}

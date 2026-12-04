@@ -7,7 +7,7 @@ import 'package:shop_easy/shared/widgets/language_dialog.dart';
 
 import '../../profile/presentation/profile_page.dart';
 import '../../../core/theme/theme_controller.dart';
-import '../../auth/presentation/login.dart';
+import '../../auth/presentation/screens/login.dart';
 import '../../auth/data/session.dart';
 import '../../auth/data/token_storage.dart';
 
